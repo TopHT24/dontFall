@@ -57,6 +57,15 @@ Combine these keys to move smoothly and avoid obstacles.
 ### Run the game:
 ```bash
 make && ./game
+```
+
+---
+
+### Demo : 
+
+![Gameplay demo](assets/demo.gif)
+
+
 
 
 
