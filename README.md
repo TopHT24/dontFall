@@ -60,6 +60,10 @@ make && ./game
 ```
 
 ---
+[![Architecture diagram of topht24/dontfall](https://gitdiagram.com/topht24/dontfall/diagram.png)](https://gitdiagram.com/topht24/dontfall?utm_source=readme&utm_medium=picture)
+
+
+---
 
 ### Demo : 
 
