@@ -12,9 +12,14 @@ public:
 
     ~Player();
 
+    // owns a GPU texture, so it must not be copied
+    Player(const Player&) = delete;
+    Player& operator=(const Player&) = delete;
+
 private:
     Rectangle rect;
     Vector2 velocity;
+    float prevBottom; // y of the feet before the last Update
     bool isOnGround;
     Texture2D img;
     Rectangle src;

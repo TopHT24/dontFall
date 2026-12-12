@@ -1,5 +1,6 @@
 #include "raylib.h"
 #include "player.h"
+#include <algorithm>
 #include <vector>
 #include "projectile.h"  
 #include "sound.h"
@@ -22,6 +23,7 @@ int main() {
     //loading sounds
      Load_Sound();
 
+    { // player must be destroyed (texture unloaded) before CloseWindow
     Player player;
     Rectangle ship = { -60, 50, 60, 30 };
     float shipSpeed = 100;
@@ -32,9 +34,10 @@ int main() {
 
     //ground
     
+    //tops are aligned with the ground painted in the background image
     std::vector<Rectangle> platforms = {
-        {0, 330, 80, 10}, {210, 320, 70, 10},
-        {270,280,40,10},{305,260,30,10},{450, 260, 30, 10}, {480, 275, 90, 10},{620,310,60,10}
+        {0, 337, 80, 10}, {210, 321, 70, 10},
+        {270,289,40,10},{305,272,30,10},{450, 272, 30, 10}, {480, 289, 90, 10},{620,321,60,10}
     };
 
     bool gameOver = false;
@@ -53,10 +56,12 @@ int main() {
     PlayMusicStream(song);
 
     while (!WindowShouldClose()) {
-        float dt = GetFrameTime();
-        timer += dt;
+        // clamp so a long stall (e.g. dragging the window) can't make things
+        // jump through platforms
+        float dt = std::min(GetFrameTime(), 0.05f);
 
         if (!gameOver && !win) {
+            timer += dt;
             UpdateMusicStream(song);
             player.Update(dt, gravity, jumpSpeed, moveSpeed);
 
@@ -87,6 +92,17 @@ int main() {
                 if (CheckCollisionPointRec(b.pos, player.GetRect()))
                     gameOver = true;
             }
+
+            //remove bullets that left the screen
+            bullets.erase(std::remove_if(bullets.begin(), bullets.end(),
+                              [](const Projectile& b) { return b.pos.y > screenHeight; }),
+                          bullets.end());
+
+            //end of the game: runs once, on the frame the game ends
+            if (gameOver || win) {
+                StopMusicStream(song);
+                Play_Sound(gameOver ? SOUND_GAMEOVER : SOUND_WIN);
+            }
         }
 
         BeginDrawing();
@@ -105,22 +121,16 @@ int main() {
         DrawRectangleRec(ship, GRAY);
         for (auto& b : bullets) b.Draw();
 
-        if (gameOver)
-         { 
-            WaitTime(1.0);
-            Play_Sound(SOUND_GAMEOVER);
-            
-            DrawText("GAME OVER", 250, 200, 30, RED);
-            
-            
-         }
-        else if (win) { Play_Sound(SOUND_WIN) ; WaitTime(1.0); DrawText("YOU WIN!", 250, 200, 30, GREEN);}
+        if (gameOver) DrawText("GAME OVER", 250, 200, 30, RED);
+        else if (win) DrawText("YOU WIN!", 250, 200, 30, GREEN);
         else DrawText(TextFormat("Time: %.1f", timer), 10, 10, 20, BLACK);
 
         EndDrawing();
     }
 
     UnloadMusicStream(song);
+    } // player destroyed here
+
     UnloadTexture(background);
     // UnloadTexture(fire);
     Unload_Sound();

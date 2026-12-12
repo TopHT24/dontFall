@@ -17,7 +17,8 @@ void Play_Sound(Sound_E id){
 }
 
 void Unload_Sound(){
-    for(int i=0; i<=SOUND_TOTAL;i++){
+    for(int i=0; i<SOUND_TOTAL;i++){
         UnloadSound(sound_E[i]);
     }
+    CloseAudioDevice();
 }

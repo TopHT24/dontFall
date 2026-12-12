@@ -3,14 +3,22 @@
 CXX := g++
 CXXFLAGS := -g -std=c++17 -Wall -Wextra -Iinclude
 
-# Find all .cpp files inside src/
 SRC := $(wildcard src/*.cpp)
-OBJ := $(SRC:.cpp=.o)
+OBJ := $(SRC:src/%.cpp=build/%.o)
 
-TARGET := game.exe
-
-# Raylib and required Windows libraries
-LIBS := -lraylib -lwinmm -lgdi32
+# Raylib and the system libraries it needs on each platform
+ifeq ($(OS),Windows_NT)
+    TARGET := game.exe
+    LIBS := -lraylib -lwinmm -lgdi32
+else ifeq ($(shell uname -s),Darwin)
+    TARGET := game
+    BREW := $(shell brew --prefix)
+    CXXFLAGS += -I$(BREW)/include
+    LIBS := -L$(BREW)/lib -lraylib
+else
+    TARGET := game
+    LIBS := -lraylib -lm -lpthread -ldl
+endif
 
 all: $(TARGET)
 
@@ -18,11 +26,12 @@ $(TARGET): $(OBJ)
 	$(CXX) $(CXXFLAGS) -o $@ $^ $(LIBS)
 
 # Compile each .cpp into a .o
-src/%.o: src/%.cpp
+build/%.o: src/%.cpp $(wildcard include/*.h)
+	@mkdir -p build
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:
-	rm -f src/*.o $(TARGET)
+	rm -rf build $(TARGET)
 
 
 
